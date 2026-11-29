@@ -1,0 +1,101 @@
+# =============================================================================
+# Parque Tecnológico v2 - orquestração completa
+#
+# Serviços:
+#   db       - PostgreSQL (todos os dados: equipamentos, usuários, lojas, alertas)
+#   backend  - API FastAPI + gateway SNTP/NTP (UDP) + monitor
+#   web      - Apache + PHP (frontend) + proxy reverso para /api e /ws
+#
+# Portas publicadas no host (fora do padrão de propósito: 80/123/8000 já são
+# usadas por outra aplicação neste servidor). Todas ajustáveis pelo .env:
+#   WEB_PORT=58080            frontend (navegador)  -> http://IP:58080
+#   SNTP_PORT=58123/udp       telemetria dos agentes
+#   BACKEND_DEBUG_PORT=58800  API, só em 127.0.0.1 (depuração local)
+#   PostgreSQL                não é publicado
+#
+# Uso:
+#   cp .env.example .env      # edite as senhas e chaves
+#   docker compose up -d --build
+#   docker compose logs -f backend      # ver a senha do admin inicial na 1ª subida
+# =============================================================================
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-parque}
+      POSTGRES_USER: ${POSTGRES_USER:-parque}
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
+    volumes:
+      - parque_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-parque} -d ${POSTGRES_DB:-parque}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [parque_net]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-parque}
+      POSTGRES_USER: ${POSTGRES_USER:-parque}
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
+      SECRET_KEY: "${SECRET_KEY:?defina SECRET_KEY no .env, ex: openssl rand -hex 32}"
+      AGENT_KEY: "${AGENT_KEY:?defina AGENT_KEY no .env, ex: openssl rand -hex 24 - mesma chave usada ao instalar os agentes}"
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      INITIAL_ADMIN_USER: ${INITIAL_ADMIN_USER:-admin}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+      DEFAULT_TEMP_PASSWORD: ${DEFAULT_TEMP_PASSWORD:-troque@agora}
+      NTP_PORT: ${SNTP_PORT:-58123}         # mesma porta dentro e fora do container
+      INACTIVE_AFTER_DAYS: ${INACTIVE_AFTER_DAYS:-10}
+      AUDIT_REPORT_ENABLED: ${AUDIT_REPORT_ENABLED:-true}   # false esconde Auditoria → Relatório
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_FROM: ${SMTP_FROM:-parque@localhost}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-none}
+      TWILIO_SID: ${TWILIO_SID:-}
+      TWILIO_TOKEN: ${TWILIO_TOKEN:-}
+      TWILIO_WHATSAPP_FROM: ${TWILIO_WHATSAPP_FROM:-}
+      WHATSAPP_WEBHOOK_URL: ${WHATSAPP_WEBHOOK_URL:-}
+      WHATSAPP_WEBHOOK_TOKEN: ${WHATSAPP_WEBHOOK_TOKEN:-}
+      APP_NAME: ${APP_NAME:-Parque Tecnológico}
+      APP_AUTHOR: ${APP_AUTHOR:-Equipe de TI}
+    ports:
+      - "127.0.0.1:${BACKEND_DEBUG_PORT:-58800}:8000"   # só depuração local; o público usa o "web"
+      - "${SNTP_PORT:-58123}:${SNTP_PORT:-58123}/udp"   # SNTP dos agentes
+    volumes:
+      - parque_logs:/app/logs
+      # Configurações → Downloads: instaladores (pasta do servidor) e o agente Linux do repositório, só leitura
+      - ${DOWNLOADS_HOST_DIR:-../instaladores/clientes}:/app/downloads:ro
+      - ./agent:/app/agent_files:ro
+      # Visão em loja: plantas já existentes do DVRweb, que podem ser importadas (só leitura)
+      - ${STORE_PLANS_HOST_DIR:-../../dvrweb/cameras-lojas}:/app/store_plans_source:ro
+    networks: [parque_net]
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      BASE_PATH: ${BASE_PATH:-}                       # prefixo no gateway Nginx (ex.: /parq); vazio = raiz
+      PORTAL_URL: ${PORTAL_URL:-}                     # tela de aplicações do gateway (ex.: /); Sair volta para ela
+    ports:
+      - "${WEB_PORT:-58080}:80"
+    networks: [parque_net]
+
+volumes:
+  parque_db_data:
+  parque_logs:
+
+networks:
+  parque_net:

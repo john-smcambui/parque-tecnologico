@@ -1,0 +1,15 @@
+# segredos: cada instalação tem o seu (modelo em .env.example)
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# artefatos de build do instalador Windows (gerados por agent/windows-installer/build.sh)
+agent/windows-installer/build/
+agent/dist/
+*.exe
+*.zip
+
+# artefatos do conector UltraVNC
+agent/windows-connector/build/
