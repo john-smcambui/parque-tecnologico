@@ -15,7 +15,7 @@ function parque_render_shell_start(string $active): void
             ['adocao.php', 'fa-clipboard-check', 'Adoção'],
         ]],
         ['almoxarifado.php', 'fa-warehouse', 'Almoxarifado', null],
-        ['compras.php', 'fa-cart-shopping', 'Lista de Compras', null],
+        ...(PARQUE_COMPRAS ? [['compras.php', 'fa-cart-shopping', 'Lista de Compras', null]] : []),
         // sub-item: [página, ícone, nome, permissão]; o grupo some quando nenhum sub-item é permitido
         ['auditoria.php', 'fa-file-shield', 'Auditoria', null, [
             ['auditoria.php', 'fa-list-ul', 'Log', 'view_audit'],
@@ -39,8 +39,8 @@ try { if (localStorage.getItem("pt_sidebar_collapsed") === "1") document.documen
 <div class="pt-shell">
     <aside class="pt-sidebar" id="pt-sidebar">
         <div class="pt-brand">
-            <button type="button" class="pt-brand__icon pt-brand__toggle" id="pt-collapse-btn" title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu"><i class="fa-solid fa-microchip"></i></button>
-            <div class="pt-brand__text"><b>Parque Tecnológico</b><span>Central de Gestão de TI</span></div>
+            <button type="button" class="pt-brand__icon pt-brand__toggle ip-logo" id="pt-collapse-btn" title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu"><img class="ip-marca-img" src="/inova/marca.webp" alt="INOVA-SO"></button>
+            <div class="pt-brand__text"><b>Parque Tecnológico</b></div>
         </div>
         <nav class="pt-nav">
 <?php foreach ($items as $item): [$href, $icon, $label, $perm] = $item; $sub = $item[4] ?? null; ?>
@@ -65,11 +65,8 @@ try { if (localStorage.getItem("pt_sidebar_collapsed") === "1") document.documen
 <?php endforeach; ?>
         </nav>
         <div class="pt-sidebar__foot">
-            <div class="pt-user">
-                <div class="pt-user__avatar" data-user-initial>?</div>
-                <div><div class="pt-user__name" data-user-name>—</div><div class="pt-user__role" data-user-role>—</div></div>
-            </div>
-            <button class="pt-logout" id="pt-logout-btn" title="Sair"><i class="fa-solid fa-right-from-bracket"></i><span>Sair</span></button>
+            <button type="button" class="ip-perfil" data-inova-perfil aria-haspopup="true" aria-expanded="false" aria-label="Seu perfil"><span class="ip-av"></span><span class="ip-txt"><b></b><small></small></span></button>
+            <a class="pt-logout" id="pt-logout-btn" href="/inova/" title="Voltar aos aplicativos"><i class="fa-solid fa-right-from-bracket"></i><span>Sair</span></a>
         </div>
     </aside>
     <div class="pt-main">
@@ -110,7 +107,6 @@ function parque_render_shell_end(): void
 </div><!-- /.pt-shell -->
 <script>
 document.getElementById("pt-menu-toggle")?.addEventListener("click", () => document.getElementById("pt-sidebar").classList.toggle("open"));
-document.getElementById("pt-logout-btn")?.addEventListener("click", () => PT.logout());
 // sub-menus (ex.: Auditoria → Log / Relatório): abrem e fecham no clique.
 // Navegando pelo menu, os grupos abertos continuam abertos (só nesta aba, sessionStorage) e o grupo
 // da página atual já vem aberto. Recarregar a página (F5 / Ctrl+F5), entrar de novo ou sair do Parque

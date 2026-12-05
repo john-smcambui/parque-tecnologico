@@ -32,8 +32,8 @@ from app.config import settings
 
 KIND_MAP_DEVICES = {"server": "server", "pdv": "pdv", "comercial": "desktop", "printer": "printer",
                     "router": "router", "peripheral": "peripheral"}
-KIND_MAP_LEVANTAMENTO = {"Desktop": "desktop", "Notebook": "notebook", "Coletor-Android": "mobile",
-                         "Coletor-Windows": "mobile", "Tablet": "mobile", "Outro": "peripheral"}
+KIND_MAP_LEVANTAMENTO = {"Desktop": "desktop", "Notebook": "notebook", "Coletor-Android": "coletor",
+                         "Coletor-Windows": "coletor", "Tablet": "tablet", "Outro": "peripheral"}
 
 stats = {"stores_created": 0, "sectors_created": 0, "equipment_created": 0, "equipment_skipped": 0, "errors": []}
 

@@ -1,5 +1,10 @@
 """Dependências dos endpoints: IP real do cliente, sessão, papéis (níveis) e limite por usuário."""
+import base64
+import hashlib
+import hmac
 import ipaddress
+import json
+import time
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException, Request
@@ -67,6 +72,52 @@ def _session_row(token: str) -> dict | None:
              FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = %s""", (sha256_hex(token),))
 
 
+_chave_gw: bytes | None = None
+_COLS = "id, username, full_name, email, whatsapp, role, active, must_change_password, receives_alerts, preferences"
+
+
+def _chave_gateway() -> bytes:
+    global _chave_gw
+    if _chave_gw is None:
+        try:
+            _chave_gw = open(settings.GATEWAY_KEY_FILE, "rb").read().strip() if settings.GATEWAY_KEY_FILE else b""
+        except OSError:
+            _chave_gw = b""
+    return _chave_gw
+
+
+def _usuario_inova(request: Request) -> dict | None:
+    """Login único do INOVA-SO: X-Inova-Auth = base64url(json {u, r, iat}) + "." + HMAC-SHA256 hex, assinado
+    pelo gateway (mesma chave do DVRweb). O usuário do Parque é criado ou ajustado ao nível que veio do INOVA-SO,
+    que passa a ser a fonte do cadastro; senha e aceite dos termos já foram conferidos lá."""
+    bruto = request.headers.get("x-inova-auth", "")
+    chave = _chave_gateway()
+    if not bruto or not chave or "." not in bruto:
+        return None
+    corpo, assinatura = bruto.rsplit(".", 1)
+    if not hmac.compare_digest(hmac.new(chave, corpo.encode(), hashlib.sha256).hexdigest(), assinatura):
+        return None
+    try:
+        d = json.loads(base64.urlsafe_b64decode(corpo + "=" * (-len(corpo) % 4)))
+        login, nivel, iat = str(d["u"]).lower(), str(d["r"]).lower(), int(d["iat"])
+    except (ValueError, KeyError, TypeError):
+        return None
+    if nivel not in ROLES or abs(time.time() - iat) > 300:
+        return None
+    row = db.fetchone(f"SELECT {_COLS} FROM users WHERE username = %s", (login,))
+    if not row:
+        row = db.fetchone(
+            f"""INSERT INTO users (username, full_name, password_hash, role, must_change_password)
+                VALUES (%s, %s, '!inova-so', %s, false)
+                ON CONFLICT (username) DO UPDATE SET role = EXCLUDED.role RETURNING {_COLS}""", (login, login, nivel))
+    elif row["role"] != nivel or not row["active"] or row["must_change_password"]:
+        row = db.fetchone(f"""UPDATE users SET role = %s, active = true, must_change_password = false, updated_at = now()
+                               WHERE id = %s RETURNING {_COLS}""", (nivel, row["id"]))
+    row["sid"] = None
+    row["session_label"] = "login único (INOVA-SO)"
+    return row
+
+
 def is_mobile_session(row: dict) -> bool:
     """Celular/tablet (pelo navegador do login): ver MOBILE_IDLE_H."""
     return (row.get("browser_label") or "").endswith(("/ Android", "/ iOS"))
@@ -88,6 +139,9 @@ def resolve_session(request: Request, touch: bool = True) -> dict | None:
       - o usuário é desativado ou troca a senha.
     """
     token = request.cookies.get(SESSION_COOKIE)
+    inova = _usuario_inova(request)       # login único tem prioridade sobre um pt_session velho
+    if inova:
+        return inova
     if not token:
         return None
     row = _session_row(token)

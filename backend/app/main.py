@@ -58,7 +58,7 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": {"code": "internal_error", "message": "Erro interno. Consulte os logs do servidor."}})
 
 
-for r in (auth.router, users.router, catalog.router, equipment.router, inventory.router, purchases.router, views.router, settings_api.router, ops.router, reports.router, downloads.router, plans.router, software.router,
+for r in (auth.router, users.router, catalog.router, equipment.router, inventory.router, *((purchases.router,) if settings.COMPRAS_ENABLED else ()), views.router, settings_api.router, ops.router, reports.router, downloads.router, plans.router, software.router,
           agent_api.router, conflicts_api.router):
     app.include_router(r)
 
@@ -91,7 +91,7 @@ def on_startup():
         log.info("Migrations aplicadas: %s", ", ".join(applied))
     ensure_admin()
     from . import sheets
-    if sheets.enabled() and (n := sheets.resume_pending()):
+    if settings.COMPRAS_ENABLED and sheets.enabled() and (n := sheets.resume_pending()):
         log.info("Planilha de compras: %s item(ns) pendentes reenviados para a fila", n)
     if settings.BACKGROUND_ENABLED:
         monitor.start()

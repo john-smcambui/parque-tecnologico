@@ -11,7 +11,7 @@ agentes de telemetria para Windows e Linux.
   (se o UDP estiver bloqueado na rede, usam automaticamente HTTP na porta web **58080/tcp**)
 - **Orquestração:** Docker Compose (banco + backend + frontend)
 
-Versão atual: **1.9.3** (ver [Histórico de versões](#histórico-de-versões)).
+Versão atual: **1.9.2** (ver [Histórico de versões](#histórico-de-versões)).
 
 ## Documentação
 

@@ -35,12 +35,15 @@ class Settings:
     SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)   # assina captcha; sem valor fixo, reinicia a cada boot
     AGENT_KEY = os.getenv("AGENT_KEY", "")                          # chave compartilhada dos agentes (HMAC)
     COOKIE_SECURE = _bool("COOKIE_SECURE", False)                   # true quando houver HTTPS
+    # login único do INOVA-SO: chave do gateway que assina o X-Inova-Auth (vazia = desligado)
+    GATEWAY_KEY_FILE = os.getenv("GATEWAY_KEY_FILE", "")
     CLOSE_GRACE_S = _int("CLOSE_GRACE_S", 10)   # computador: tempo após "página fechando" antes de encerrar
     # celular/tablet: trocar de app ou bloquear a tela parece "fechar a página", então ali a sessão
     # não termina ao fechar; termina após este tempo sem uso (ou em Sair)
     MOBILE_IDLE_H = _int("MOBILE_IDLE_H", 12)
 
     # --- funções que podem ficar desligadas num ambiente -----------------
+    COMPRAS_ENABLED = _bool("COMPRAS_ENABLED", True)             # Lista de Compras (desligada na produção até a liderança aprovar)
     AUDIT_REPORT_ENABLED = _bool("AUDIT_REPORT_ENABLED", True)   # Auditoria → Relatório (desligado na produção por enquanto)
     LOGIN_MAX_FAILS = _int("LOGIN_MAX_FAILS", 5)
     LOGIN_LOCK_MINUTES = _int("LOGIN_LOCK_MINUTES", 5)

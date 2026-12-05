@@ -23,7 +23,7 @@ class RangeIn(BaseModel):
 class EquipmentIn(BaseModel):
     """Cadastro. As 4 perguntas obrigatórias: loja, setor, a quem pertence e IP."""
     model_config = ConfigDict(extra="forbid")
-    kind: str = Field(description="server | desktop | notebook | mobile | pdv | printer | router | peripheral")
+    kind: str = Field(description="pdv | printer | desktop | notebook | server | coletor | tablet | celular | voip | ramal | fxs | router | switch | unifi | dvr | camera | tv | roku | peripheral")
     hostname: str = Field(min_length=1, max_length=120)
     store_id: int = Field(description="Qual loja?")
     sector_id: int | None = Field(default=None, description="Qual setor? (id) ...")
@@ -81,7 +81,8 @@ class BulkIn(BaseModel):
 
 @router.get("/meta/kinds", summary="Tipos de equipamento")
 def kinds(user: dict = Depends(ready_user)):
-    return [{"value": k, "label": v, "has_details_table": k in svc.DETAIL_TABLES,
+    group_of = {k: group for group, items in svc.KIND_GROUPS.items() for k in items}
+    return [{"value": k, "label": v, "group": group_of[k], "has_details_table": k in svc.DETAIL_TABLES,
              "detail_fields": list(svc.DETAIL_TABLES[k][1]) if k in svc.DETAIL_TABLES else []} for k, v in svc.KIND_LABELS.items()]
 
 

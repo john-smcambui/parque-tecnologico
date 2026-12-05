@@ -12,7 +12,7 @@ $version = parque_public_settings()['version'];
     <a href="#plataforma" data-section="plataforma"><i class="fa-solid fa-id-card"></i><span><b>Plataforma</b><small>Nome, autoria e versão</small></span></a>
     <a href="#notificacoes" data-section="notificacoes"><i class="fa-solid fa-envelope"></i><span><b>Notificações</b><small>E-mail dos alertas</small></span></a>
     <a href="#agentes" data-section="agentes"><i class="fa-solid fa-cloud-arrow-down"></i><span><b>Agentes</b><small>Atualização remota</small></span></a>
-    <a href="#compras" data-section="compras"><i class="fa-solid fa-table"></i><span><b>Planilha de compras</b><small>Google Planilhas</small></span></a>
+    <?php if (PARQUE_COMPRAS): ?><a href="#compras" data-section="compras"><i class="fa-solid fa-table"></i><span><b>Planilha de compras</b><small>Google Planilhas</small></span></a><?php endif; ?>
   </nav>
 
   <div class="pt-settings__body">
@@ -308,7 +308,7 @@ document.getElementById("btn-ag-all").addEventListener("click", async (e) => {
 document.addEventListener("pt:ready", load);
 document.addEventListener("pt:ready", loadAgents);
 document.addEventListener("pt:ready", loadSmtp);
-document.addEventListener("pt:ready", loadSheet);
+<?php if (PARQUE_COMPRAS): ?>document.addEventListener("pt:ready", loadSheet);<?php endif; ?>
 </script>
 <?php
 parque_render_shell_end();

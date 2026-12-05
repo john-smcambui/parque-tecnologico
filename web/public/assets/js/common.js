@@ -3,10 +3,15 @@
   "use strict";
   const PT = {};
 
-  PT.KIND_LABELS = { server: "Servidor", desktop: "Desktop", notebook: "Notebook", mobile: "Móvel (coletor/tablet)",
-                     pdv: "PDV / Caixa", printer: "Impressora", router: "Roteador / Switch", peripheral: "Periférico" };
-  PT.KIND_ICONS = { server: "fa-server", desktop: "fa-computer", notebook: "fa-laptop", mobile: "fa-tablet-screen-button",
-                    pdv: "fa-cash-register", printer: "fa-print", router: "fa-ethernet", peripheral: "fa-plug" };
+  PT.KIND_LABELS = { pdv: "PDV", printer: "Impressora", desktop: "Desktop", notebook: "Laptop", server: "Servidor",
+                     coletor: "Coletor", tablet: "Tablet", celular: "Celular", voip: "VoIP", ramal: "Ramal", fxs: "FXS",
+                     router: "Roteador", switch: "Switch", unifi: "UniFi", dvr: "DVR", camera: "Câmera IP", tv: "TV",
+                     roku: "Roku Stick", peripheral: "Periférico", mobile: "Coletor" };
+  PT.KIND_ICONS = { server: "fa-server", desktop: "fa-computer", notebook: "fa-laptop", coletor: "fa-barcode",
+                    tablet: "fa-tablet-screen-button", celular: "fa-mobile-screen", mobile: "fa-barcode",
+                    pdv: "fa-cash-register", printer: "fa-print", camera: "fa-video", dvr: "fa-hard-drive", voip: "fa-phone",
+                    ramal: "fa-phone-volume", fxs: "fa-tty", router: "fa-ethernet", switch: "fa-network-wired", unifi: "fa-wifi",
+                    tv: "fa-tv", roku: "fa-tv", peripheral: "fa-plug" };
   PT.ROLE_LABELS = { administrador: "Administrador", diretor: "Diretor", supervisor: "Supervisor", encarregado: "Encarregado", operacao: "Operação" };
 
   PT.esc = function (v) {

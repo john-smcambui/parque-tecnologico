@@ -19,6 +19,7 @@ define('PARQUE_VERSION', trim((string) @file_get_contents(PARQUE_ROOT . '/VERSIO
 define('PARQUE_BASE', rtrim((string) getenv('BASE_PATH'), '/'));
 /** Tela de aplicações do gateway (ex.: "/"): quando definida, o botão Sair volta para ela em vez de encerrar a sessão. */
 define('PARQUE_PORTAL', (string) getenv('PORTAL_URL'));
+define('PARQUE_COMPRAS', getenv('COMPRAS_ENABLED') !== '0');   // produção: desligada até a liderança aprovar
 
 /** URL interna do app com o caminho base: url('/dashboard.php') -> "/parq/dashboard.php". */
 function url(string $path): string
@@ -34,8 +35,8 @@ function parque_public_settings(): array
         return $cache;
     }
     $default = [
-        'theme' => ['brand' => '#4f46e5', 'accent' => '#22d3ee', 'base' => '#0f172a', 'surface' => '#1e293b',
-                    'line' => '#334155', 'ink' => '#f1f5f9', 'mute' => '#94a3b8'],
+        'theme' => ['brand' => '#1f64c8', 'accent' => '#0f7a8a', 'base' => '#e3e5e7', 'surface' => '#f4f5f6',   // = DEFAULT_THEME (backend/app/themes.py)
+                    'line' => '#cfd3d6', 'ink' => '#1d2023', 'mute' => '#5a6168'],
         'platform' => ['name' => 'Parque Tecnológico', 'author' => 'Equipe de TI'],
         'version' => PARQUE_VERSION,
     ];
@@ -67,9 +68,11 @@ function parque_page_head(string $title, array $opts = []): void
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title><?= h($title) ?> · <?= h($platform['name']) ?></title>
-<link rel="icon" type="image/svg+xml" href="<?= h(url('/assets/favicon.svg')) ?>">
+<title><?= h($title) ?> · Parque</title>
+<link rel="icon" type="image/png" href="/inova/favicon.png">
 <link rel="stylesheet" href="<?= h(url('/assets/css/styles.css')) ?>?v=<?= h($settings['version']) ?>">
+<link rel="stylesheet" href="/_portal/inova-apps.css">
+<link rel="stylesheet" href="<?= h(url('/assets/css/inova.css')) ?>?v=<?= h($settings['version']) ?>">
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 <style>

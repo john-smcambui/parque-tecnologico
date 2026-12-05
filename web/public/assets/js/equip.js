@@ -19,7 +19,18 @@
                 ["virtualization", "Virtualização", "text", "Físico, VMware, Hyper-V, Proxmox..."]],
       desktop: [["form_factor", "Formato", "text", "Torre, mini-PC, all-in-one"], ["monitor", "Monitor", "text", ""]],
       notebook: [["screen_size", "Tamanho da tela", "text", 'Ex.: 14"'], ["battery_health", "Saúde da bateria", "text", ""]],
-      mobile: [["device_type", "Tipo", "text", "Coletor, tablet, smartphone"], ["imei", "IMEI", "text", ""], ["phone_number", "Nº da linha", "text", ""]],
+      coletor: [["imei", "IMEI", "text", ""], ["phone_number", "Nº da linha", "text", ""]],
+      tablet: [["imei", "IMEI", "text", ""], ["phone_number", "Nº da linha", "text", ""]],
+      celular: [["imei", "IMEI", "text", ""], ["phone_number", "Nº da linha", "text", ""]],
+      camera: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      dvr: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""], ["channels", "Canais", "text", "Ex.: 16"]],
+      voip: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""], ["extension", "Ramal", "text", ""]],
+      fxs: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""], ["extension", "Ramais / linhas", "text", ""]],
+      ramal: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""], ["extension", "Ramal", "text", ""]],
+      switch: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      unifi: [["model", "Marca / modelo", "text", "Ex.: U6 Lite"], ["serial", "N/Série", "text", ""]],
+      tv: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      roku: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""]],
     };
     return map[kind] || [];
   }
@@ -118,7 +129,8 @@
   async function fillLookups(kindsList) {
     const [kinds, stores, sectors] = await Promise.all([kindsList || PT.get("/api/meta/kinds"), PT.get("/api/stores"), PT.get("/api/sectors")]);
     storesCache = stores; sectorsCache = sectors;
-    modalEl.querySelector("#eq-kind").innerHTML = kinds.map(k => `<option value="${k.value}">${esc(k.label)}</option>`).join("");
+    modalEl.querySelector("#eq-kind").innerHTML = [...new Set(kinds.map(k => k.group))].map(group =>
+      `<optgroup label="${esc(group)}">` + kinds.filter(k => k.group === group).map(k => `<option value="${k.value}">${esc(k.label)}</option>`).join("") + "</optgroup>").join("");
     modalEl.querySelector("#eq-store").innerHTML = stores.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.code)} — ${esc(s.name)}</option>`).join("");
     modalEl.querySelector("#eq-sector-list").innerHTML = sectors.map(s => `<option value="${esc(s.name)}"${s.code ? ` label="${esc(s.code + " — " + s.name)}"` : ""}>`).join("");
   }
@@ -233,9 +245,18 @@
     } else {
       modalEl.querySelector("#eq-form").reset();
       g("#eq-vnc").value = 5900;
+      const preset = opts.preset || {};
+      if (preset.kind) g("#eq-kind").value = preset.kind;
+      if (preset.hostname) g("#eq-hostname").value = preset.hostname;
+      if (preset.ip_address) g("#eq-ip").value = preset.ip_address;
+      if (preset.store_id) g("#eq-store").value = preset.store_id;
+      if (preset.sector_name) g("#eq-sector").value = preset.sector_name;
       renderAgentInfo(null);
       renderDetailFields();
       renderRanges([]);
+      toggleRanges();
+      if (g("#eq-store").value) await fillParentOptions(g("#eq-store").value, null);
+      if (preset.parent_id) g("#eq-parent").value = String(preset.parent_id);
     }
     g("#eq-store").onchange = () => fillParentOptions(g("#eq-store").value, currentId);
     modalEl.classList.add("open");

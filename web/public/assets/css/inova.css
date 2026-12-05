@@ -1,0 +1,21 @@
+/* Visual INOVA-SO no Parque: barra marinho com a logo, topo branco com a linha em degradê, conteúdo claro
+   e números em cartões (sem a "frente de rack"). A paleta vale para todos, por cima do tema pessoal. */
+:root{--pt-brand:#29468e!important;--pt-accent:#2090c0!important;--pt-base:#f5f7fb!important;--pt-surface:#fff!important;--pt-line:#e2e5ee!important;--pt-ink:#1f1b4e!important;--pt-mute:#5b6075!important;color-scheme:light;
+      --pt-rack:#1f1b4e;--pt-rack-2:#2b2768;--pt-rack-risco:rgba(255,255,255,.12);--pt-rack-ink:#fff;--pt-rack-mute:#cdd0e6}
+/* barra marinho também na versão sem as variáveis de "rack" (usa as cores do tema dentro da barra) */
+.pt-sidebar{--pt-surface:#1f1b4e;--pt-ink:#fff;--pt-mute:#cdd0e6;--pt-line:rgba(255,255,255,.12);background:#1f1b4e;color:#fff}
+.pt-nav a.active{background:#2b2768;color:#fff;box-shadow:inset 3px 0 #30b0a8}
+.pt-brand__icon{background:#fff;border-radius:10px}
+.pt-brand__text b{white-space:nowrap;font-size:19px}
+.pt-topbar{background:#fff;border-bottom-color:#e2e5ee}
+.pt-topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(120deg,#30b0a8,#2090c0 38%,#29468e 72%,#1f1b4e);pointer-events:none}
+a.pt-logout{text-decoration:none}
+html.pt-collapsed .ip-txt{display:none}
+html.pt-collapsed .ip-perfil{justify-content:center;padding:6px 0}
+.pt-kpi-grid{--ear:0px;padding:0;gap:12px;background:none!important;box-shadow:none!important;color:#1f1b4e}
+.pt-kpi{background:#fff;border:1px solid #e2e5ee;border-radius:14px;box-shadow:0 1px 2px rgba(31,27,78,.06)!important;color:#1f1b4e}
+a.pt-kpi:hover{background:#f5f7fb}
+.pt-kpi::after{display:none}
+.pt-kpi__label{color:#5b6075}
+.pt-kpi__value{color:#1f1b4e}
+.pt-kpi__value--muted{color:#5b6075}

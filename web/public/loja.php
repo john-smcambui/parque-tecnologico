@@ -63,11 +63,13 @@ parque_render_topbar('Visualização · Visão em loja', 'Planta da loja com os 
   </div>
 </div>
 
-<script src="<?= h(url('/assets/js/equip.js')) ?>"></script>
+<script src="<?= h(url('/assets/js/equip.js')) ?>?v=<?= h(parque_public_settings()['version']) ?>"></script>
 <script src="<?= h(url('/assets/js/remote.js')) ?>"></script>
 <script>
 const KIND_ICON = { server: "fa-server", desktop: "fa-desktop", notebook: "fa-laptop", mobile: "fa-mobile-screen", pdv: "fa-cash-register",
-                    printer: "fa-print", router: "fa-network-wired", peripheral: "fa-plug" };
+                    printer: "fa-print", camera: "fa-video", dvr: "fa-hard-drive", voip: "fa-phone", fxs: "fa-tty", router: "fa-network-wired", peripheral: "fa-plug",
+                    coletor: "fa-barcode", tablet: "fa-tablet-screen-button", celular: "fa-mobile-screen", ramal: "fa-phone-volume",
+                    switch: "fa-ethernet", unifi: "fa-wifi", tv: "fa-tv", roku: "fa-tv" };
 const STATUS_LABEL = { online: "Online", offline: "Offline", inactive: "Inativo", unknown: "Sem dados" };
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
 const state = { store: null, plan: null, plans: [], pins: [], equipment: [], zoom: 1, edit: false, picked: null };

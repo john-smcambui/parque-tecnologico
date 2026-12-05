@@ -7,17 +7,36 @@ from psycopg2 import errors as pg_errors
 from . import db
 from .deps import err
 
-KINDS = ("server", "desktop", "notebook", "mobile", "pdv", "printer", "router", "peripheral")
-KIND_LABELS = {"server": "Servidor", "desktop": "Desktop", "notebook": "Notebook", "mobile": "Móvel (coletor/tablet)",
-               "pdv": "PDV / Caixa", "printer": "Impressora", "router": "Roteador / Switch", "peripheral": "Periférico / Outro"}
+# categorias do levantamento (migração 016: "mobile" virou coletor/tablet/celular e o switch saiu do roteador)
+KINDS = ("pdv", "desktop", "notebook", "server", "coletor", "tablet", "celular", "voip", "ramal", "fxs",
+         "router", "switch", "unifi", "dvr", "camera", "tv", "roku", "printer", "peripheral")
+KIND_LABELS = {"pdv": "PDV", "desktop": "Desktop", "notebook": "Laptop", "server": "Servidor",
+               "coletor": "Coletor", "tablet": "Tablet", "celular": "Celular",
+               "voip": "VoIP", "ramal": "Ramal", "fxs": "FXS",
+               "router": "Roteador", "switch": "Switch", "unifi": "UniFi",
+               "dvr": "DVR", "camera": "Câmera IP", "tv": "TV", "roku": "Roku Stick", "printer": "Impressora", "peripheral": "Periférico / Outro"}
+# grupos do campo Tipo (ordem dos grupos e dos itens)
+KIND_GROUPS = {"Computadores": ("pdv", "desktop", "notebook", "server"),
+               "Móveis": ("coletor", "tablet", "celular"),
+               "Telefonia": ("voip", "ramal", "fxs"),
+               "Rede": ("router", "switch", "unifi"),
+               "CFTV e telas": ("dvr", "camera", "tv", "roku"),
+               "Impressão e outros": ("printer", "peripheral")}
 
 # nomes usados em planilhas/importações -> tipo
 KIND_ALIASES = {
     "server": "server", "servidor": "server", "desktop": "desktop", "mini-pc": "desktop", "mini pc": "desktop", "pc": "desktop",
-    "notebook": "notebook", "laptop": "notebook", "coletor-android": "mobile", "coletor-windows": "mobile", "coletor": "mobile",
-    "tablet": "mobile", "celular": "mobile", "smartphone": "mobile", "mobile": "mobile", "pdv": "pdv", "caixa": "pdv",
-    "impressora": "printer", "printer": "printer", "roteador": "router", "switch": "router", "router": "router",
+    "notebook": "notebook", "laptop": "notebook", "coletor-android": "coletor", "coletor-windows": "coletor", "coletor": "coletor",
+    "tablet": "tablet", "celular": "celular", "smartphone": "celular", "mobile": "coletor", "pdv": "pdv", "caixa": "pdv",
+    "impressora": "printer", "impressoras": "printer", "printer": "printer", "roteador": "router", "router": "router",
+    "switch": "switch", "ramal": "ramal", "unifi": "unifi", "access point": "unifi", "ap": "unifi",
+    "tv": "tv", "televisao": "tv", "televisão": "tv", "roku": "roku", "roku stick": "roku", "roku_stick": "roku",
+    # rótulos das planilhas exportadas antes da migração 016
+    "pdv / caixa": "pdv", "telefone voip": "voip", "gateway fxs/fxo": "fxs", "roteador / switch": "router",
+    "movel (coletor/tablet)": "coletor", "móvel (coletor/tablet)": "coletor",
     "outro": "peripheral", "periférico": "peripheral", "periferico": "peripheral", "peripheral": "peripheral",
+    "camera": "camera", "câmera": "camera", "camera ip": "camera", "câmera ip": "camera", "dvr": "dvr", "nvr": "dvr",
+    "voip": "voip", "telefone voip": "voip", "telefone ip": "voip", "fxs": "fxs", "fxo": "fxs", "gateway fxs": "fxs", "ata": "fxs",
 }
 
 # Tabelas de detalhe por tipo: tabela -> colunas permitidas
@@ -25,7 +44,18 @@ DETAIL_TABLES = {
     "server": ("servers", ("server_role", "virtualization", "services")),
     "desktop": ("desktops", ("form_factor", "monitor")),
     "notebook": ("notebooks", ("screen_size", "battery_health", "has_dock")),
-    "mobile": ("mobile_devices", ("device_type", "imei", "phone_number", "app_version")),
+    "coletor": ("mobile_devices", ("imei", "phone_number", "app_version")),
+    "tablet": ("mobile_devices", ("imei", "phone_number", "app_version")),
+    "celular": ("mobile_devices", ("imei", "phone_number", "app_version")),
+    "camera": ("device_details", ("model", "serial")),
+    "dvr": ("device_details", ("model", "serial", "channels")),
+    "voip": ("device_details", ("model", "serial", "extension")),
+    "fxs": ("device_details", ("model", "serial", "extension")),
+    "ramal": ("device_details", ("model", "serial", "extension")),
+    "switch": ("device_details", ("model", "serial")),
+    "unifi": ("device_details", ("model", "serial")),
+    "tv": ("device_details", ("model", "serial")),
+    "roku": ("device_details", ("model", "serial")),
 }
 
 TEXT_FIELDS = ("hostname", "asset_tag", "mac_address", "subnet", "anydesk_id", "os_name", "cpu", "ram",
@@ -213,9 +243,9 @@ def _check_store(cur, store_id):
 
 
 def _upsert_details(cur, equipment_id: int, kind: str, details: dict | None):
-    for k, (table, _) in DETAIL_TABLES.items():           # remove detalhes de tipos antigos
-        if k != kind:
-            cur.execute(f"DELETE FROM {table} WHERE equipment_id = %s", (equipment_id,))
+    own_table = DETAIL_TABLES[kind][0] if kind in DETAIL_TABLES else None
+    for table in {t for t, _ in DETAIL_TABLES.values()} - {own_table}:    # remove detalhes de tipos antigos (tabela pode ser de vários tipos)
+        cur.execute(f"DELETE FROM {table} WHERE equipment_id = %s", (equipment_id,))
     if kind not in DETAIL_TABLES:
         return
     table, allowed = DETAIL_TABLES[kind]

@@ -49,7 +49,7 @@ parque_render_topbar('Equipamentos · Levantamento', 'Inventário completo, com 
   </table>
 </div>
 
-<script src="<?= h(url('/assets/js/equip.js')) ?>"></script>
+<script src="<?= h(url('/assets/js/equip.js')) ?>?v=<?= h(parque_public_settings()['version']) ?>"></script>
 <script src="<?= h(url('/assets/js/remote.js')) ?>"></script>
 <script>
 let cache = [];

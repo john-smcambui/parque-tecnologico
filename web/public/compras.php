@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
+if (!PARQUE_COMPRAS) { http_response_code(404); exit('Página não encontrada.'); }
 require_once __DIR__ . '/../src/nav.php';
 parque_page_head('Lista de Compras');
 parque_render_shell_start('compras.php');
