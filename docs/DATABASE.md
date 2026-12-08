@@ -179,6 +179,13 @@ cascata com o equipamento). **Quem escreve/lê:** `equipment_service._upsert_det
 | `notebooks` | `screen_size`, `battery_health`, `has_dock` |
 | `mobile_devices` | `device_type` (coletor, tablet, smartphone), `imei`, `phone_number`, `app_version` |
 
+- **Tipos (`kind`):** `pdv`, `desktop`, `notebook`, `server`, `coletor`, `tablet`, `celular`, `voip`, `ramal`, `fxs`,
+  `router`, `switch`, `unifi`, `dvr`, `camera`, `tv`, `roku`, `balanca_prix3`, `balanca_prix4`, `balanca_prix5`,
+  `balanca_checkout`, `balanca_plataforma`, `etiquetadora`, `printer`, `peripheral` (e `mobile`, só por compatibilidade;
+  a 016 converteu os antigos). A lista vale pelo CHECK `equipment_kind_check`, recriado nas migrações 016 e 017.
+- **`device_details`** (migração 016): `equipment_id`, `model`, `serial`, `channels` (DVR) e `extension` (VoIP/FXS/ramal),
+  para câmera, DVR, VoIP, FXS, ramal, switch, UniFi, TV, Roku e balanças. Coletor, tablet e celular continuam em `mobile_devices`.
+
 ### 2.8 `equipment_events`
 **Para que serve:** histórico cru de cada equipamento: `created`, `adopted`, `online`,
 `offline`, `inactive`, `error`, `ip_changed` (mesma faixa da loja), `ip_range_changed` (faixa de outra

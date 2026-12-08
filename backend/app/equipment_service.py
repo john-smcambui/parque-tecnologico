@@ -9,18 +9,22 @@ from .deps import err
 
 # categorias do levantamento (migração 016: "mobile" virou coletor/tablet/celular e o switch saiu do roteador)
 KINDS = ("pdv", "desktop", "notebook", "server", "coletor", "tablet", "celular", "voip", "ramal", "fxs",
-         "router", "switch", "unifi", "dvr", "camera", "tv", "roku", "printer", "peripheral")
+         "router", "switch", "unifi", "dvr", "camera", "tv", "roku", "balanca_prix3", "balanca_prix4", "balanca_prix5", "balanca_checkout", "balanca_plataforma", "etiquetadora", "printer", "peripheral")
 KIND_LABELS = {"pdv": "PDV", "desktop": "Desktop", "notebook": "Laptop", "server": "Servidor",
                "coletor": "Coletor", "tablet": "Tablet", "celular": "Celular",
                "voip": "VoIP", "ramal": "Ramal", "fxs": "FXS",
                "router": "Roteador", "switch": "Switch", "unifi": "UniFi",
-               "dvr": "DVR", "camera": "Câmera IP", "tv": "TV", "roku": "Roku Stick", "printer": "Impressora", "peripheral": "Periférico / Outro"}
+               "dvr": "DVR", "camera": "Câmera IP", "tv": "TV", "roku": "Roku Stick",
+               "balanca_prix3": "Balança Prix 3 Fit / Plus", "balanca_prix4": "Balança Prix 4 Uno",
+               "balanca_prix5": "Balança Prix 5 Plus", "balanca_checkout": "Balança de checkout (8217)",
+               "balanca_plataforma": "Balança de plataforma (2099)", "etiquetadora": "Etiquetadora IT400M", "printer": "Impressora", "peripheral": "Periférico / Outro"}
 # grupos do campo Tipo (ordem dos grupos e dos itens)
 KIND_GROUPS = {"Computadores": ("pdv", "desktop", "notebook", "server"),
                "Móveis": ("coletor", "tablet", "celular"),
                "Telefonia": ("voip", "ramal", "fxs"),
                "Rede": ("router", "switch", "unifi"),
                "CFTV e telas": ("dvr", "camera", "tv", "roku"),
+               "Balanças": ("balanca_prix3", "balanca_prix4", "balanca_prix5", "balanca_checkout", "balanca_plataforma", "etiquetadora"),
                "Impressão e outros": ("printer", "peripheral")}
 
 # nomes usados em planilhas/importações -> tipo
@@ -31,6 +35,8 @@ KIND_ALIASES = {
     "impressora": "printer", "impressoras": "printer", "printer": "printer", "roteador": "router", "router": "router",
     "switch": "switch", "ramal": "ramal", "unifi": "unifi", "access point": "unifi", "ap": "unifi",
     "tv": "tv", "televisao": "tv", "televisão": "tv", "roku": "roku", "roku stick": "roku", "roku_stick": "roku",
+    "balança": "balanca_prix3", "balanca": "balanca_prix3", "prix 3": "balanca_prix3", "prix 4": "balanca_prix4",
+    "prix 5": "balanca_prix5", "8217": "balanca_checkout", "2099": "balanca_plataforma", "it400m": "etiquetadora", "etiquetadora": "etiquetadora",
     # rótulos das planilhas exportadas antes da migração 016
     "pdv / caixa": "pdv", "telefone voip": "voip", "gateway fxs/fxo": "fxs", "roteador / switch": "router",
     "movel (coletor/tablet)": "coletor", "móvel (coletor/tablet)": "coletor",
@@ -56,6 +62,12 @@ DETAIL_TABLES = {
     "unifi": ("device_details", ("model", "serial")),
     "tv": ("device_details", ("model", "serial")),
     "roku": ("device_details", ("model", "serial")),
+    "balanca_prix3": ("device_details", ("model", "serial")),
+    "balanca_prix4": ("device_details", ("model", "serial")),
+    "balanca_prix5": ("device_details", ("model", "serial")),
+    "balanca_checkout": ("device_details", ("model", "serial")),
+    "balanca_plataforma": ("device_details", ("model", "serial")),
+    "etiquetadora": ("device_details", ("model", "serial")),
 }
 
 TEXT_FIELDS = ("hostname", "asset_tag", "mac_address", "subnet", "anydesk_id", "os_name", "cpu", "ram",

@@ -240,6 +240,8 @@ existentes (filtro da tela). A tela guarda a página no endereço (`#p=3`).
 - A planilha é configurada em Plataforma e Notificações → Planilha de compras
   (`settings.purchases_sheet`). **O teste nunca deve apontar para a planilha real.**
 
+- `COMPRAS_ENABLED=0` (backend e web) tira a Lista de Compras do ar: o router de compras não é registrado em `main.py`, a fila da planilha não roda, e `nav.php`, `compras.php` e `configuracoes.php` escondem a tela (`PARQUE_COMPRAS`).
+
 ### 3.6.3 Relatório da auditoria (`routers/reports.py`)
 
 `GET /api/audit/report?date_from=&date_to=` (até 366 dias, Administrador e Diretor) junta
@@ -280,7 +282,25 @@ Com `AUDIT_REPORT_ENABLED=false` a rota responde 404 e o sub-menu some (assim es
 completa em `POST /api/agent/software` (HMAC como o reporte, até 2 MB; não cabe no SNTP). Lista vazia é recusada: é falha
 de coleta, não máquina sem programas. Mudanças entre coletas viram evento `software_changed`, sem alerta.
 
+### 3.6.7 Categorias de equipamento e ícones do mapa (1.9.4/1.9.5)
+Para criar um tipo novo, mexa em todos estes lugares (o mapa e o cadastro quebram se faltar um):
+1. **Migração** que recria `equipment_kind_check` com a lista completa (veja a 017). Na produção as migrações rodam em
+   ordem de nome só uma vez: uma migração antiga que ainda não rodou e recria o CHECK com menos tipos derruba os cadastros
+   novos, por isso a 015 (impressoras, só no teste) já traz os tipos da 016 e da 017.
+2. `equipment_service.py`: `KINDS`, `KIND_LABELS`, `KIND_GROUPS` (grupo e ordem do campo Tipo), `KIND_ALIASES`
+   (nomes aceitos nas planilhas) e `DETAIL_TABLES` (tabela de detalhes; `device_details` guarda modelo/série/canais/ramal).
+3. `routers/equipment.py` (descrição do campo `kind`), `assets/js/common.js` (`PT.KIND_LABELS` e `PT.KIND_ICONS`),
+   `assets/js/equip.js` (campos de detalhe), `mapa.php` (`KIND_ICON`, `KIND_NAME`, `KIND_ORDER`), `mapa-arvore.php`
+   (`KIND_ICON` e cores, onde existir) e `loja.php` (`KIND_ICON`).
+4. **Ícones:** os do mapa ficam em `web/public/assets/map-icons/<id>_<estado>.svg` (128 px, contorno de estado, classes
+   `zr-`). Para converter um ícone do pacote *zabbix-retro-icons*  para esse formato:
+   `python3 ~/inova-tech/publicacao/conv_mapa.py <pacote> <saida> <id>...`. **Não
+   sobrescreva** ícones que já existem: o visual aprovado do mapa depende deles; crie arquivos novos e troque só o nome no `KIND_ICON`.
+5. Suba a versão (`VERSION` e `backend/VERSION`): o `?v=` dos JS e dos ícones vem dela.
+
 ### 3.7 E-mail dos alertas
+
+> **Gmail:** use uma *senha de app* (16 letras, com verificação em duas etapas). A senha normal da conta é recusada (`535 Username and Password not accepted`) e nenhum alerta sai.
 
 `alerts.smtp_config()` monta a configuração efetiva: a gravada pela tela (`settings.smtp`)
 vale sobre o `.env`. Porta 465 usa SSL direto; outra porta usa STARTTLS se marcado. Sem

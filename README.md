@@ -11,7 +11,7 @@ agentes de telemetria para Windows e Linux.
   (se o UDP estiver bloqueado na rede, usam automaticamente HTTP na porta web **58080/tcp**)
 - **Orquestração:** Docker Compose (banco + backend + frontend)
 
-Versão atual: **1.9.2** (ver [Histórico de versões](#histórico-de-versões)).
+Versão atual: **1.9.3** (ver [Histórico de versões](#histórico-de-versões)).
 
 ## Documentação
 
@@ -144,6 +144,8 @@ e se atualiza sozinha a cada medição (o valor em ms fica na dica do mouse):
   "enviando" até o Google responder (a fila sobrevive a um reinício do servidor). Se falhar (sem internet,
   token trocado...), o item continua salvo no Parque e aparece com **erro**; use **Reenviar** (ou **Reenviar todos**).
 - Administrador e Diretor mantêm a lista e dão o recebimento; os demais níveis consultam.
+- **Liga/desliga por instalação:** `COMPRAS_ENABLED=0` no `.env` esconde a Lista de Compras (menu, página,
+  bloco da planilha nas Configurações) e tira a API `/api/purchases` do ar. Os dados continuam no banco.
 
 ### Notificações
 - **E-mail:** configure em **Plataforma e Notificações → Notificações por e-mail** (botão
@@ -264,6 +266,22 @@ e se atualiza sozinha a cada medição (o valor em ms fica na dica do mouse):
   da página, então dá para recarregar ou mandar o link.
 - Desde a 1.6, a alteração de equipamento grava na auditoria o valor **anterior e o novo**, e a
   exclusão pede o **motivo**. Registros antigos mostram só o valor novo.
+
+### Tipos de equipamento (categorias)
+- O campo **Tipo** do cadastro é agrupado como no levantamento (25 tipos):
+  - **Computadores:** PDV, Desktop, Laptop, Servidor
+  - **Móveis:** Coletor, Tablet, Celular
+  - **Telefonia:** VoIP, Ramal, FXS
+  - **Rede:** Roteador, Switch, UniFi
+  - **CFTV e telas:** DVR, Câmera IP, TV, Roku Stick
+  - **Balanças:** Prix 3 Fit/Plus, Prix 4 Uno, Prix 5 Plus, checkout 8217, plataforma 2099, etiquetadora IT400M
+  - **Impressão e outros:** Impressora, Periférico/Outro
+- Cada tipo tem seu ícone no mapa (pacote *zabbix-retro-icons*), em 5 estados: ok, alerta, fora, desligado e
+  manutenção. O estado vem do monitoramento por ping, igual para todos os tipos: basta cadastrar o IP.
+- Câmera, DVR, VoIP, FXS, ramal, switch, UniFi, TV, Roku e balanças guardam **modelo e série** (DVR também os canais;
+  VoIP, FXS e ramal, o ramal). Coletor, tablet e celular guardam IMEI e linha.
+- Planilhas de importação aceitam os nomes antigos ("Móvel (coletor/tablet)", "Roteador / Switch"...) e variações
+  como "balança", "prix 4", "it400m".
 
 ### Mapa topológico
 - Hierarquia: **loja → roteador/UTM → equipamentos**. Ao cadastrar um equipamento do tipo
@@ -406,6 +424,16 @@ docker-compose.yml, .env.example, VERSION
 ---
 
 ## Histórico de versões
+
+### 1.9.5
+- **Categoria Balanças:** Prix 3 Fit/Plus, Prix 4 Uno, Prix 5 Plus, checkout 8217, plataforma 2099 e etiquetadora IT400M,
+  com ícones de mapa nos 5 estados (migração 017).
+
+### 1.9.4
+- **Categorias do levantamento:** o Tipo passa a ter grupos; "Móvel" virou Coletor, Tablet e Celular (migração 016 converte
+  os cadastros) e entram Ramal, Switch, UniFi, TV e Roku Stick, com modelo e série (`device_details`).
+- **Ícones do mapa** das categorias novas. Os ícones das categorias que já existiam não mudaram.
+- **Lista de Compras desligável** (`COMPRAS_ENABLED`).
 
 ### 1.9.3
 

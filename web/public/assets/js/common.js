@@ -6,12 +6,13 @@
   PT.KIND_LABELS = { pdv: "PDV", printer: "Impressora", desktop: "Desktop", notebook: "Laptop", server: "Servidor",
                      coletor: "Coletor", tablet: "Tablet", celular: "Celular", voip: "VoIP", ramal: "Ramal", fxs: "FXS",
                      router: "Roteador", switch: "Switch", unifi: "UniFi", dvr: "DVR", camera: "Câmera IP", tv: "TV",
-                     roku: "Roku Stick", peripheral: "Periférico", mobile: "Coletor" };
+                     roku: "Roku Stick", balanca_prix3: "Balança Prix 3", balanca_prix4: "Balança Prix 4 Uno", balanca_prix5: "Balança Prix 5 Plus",
+                     balanca_checkout: "Balança de checkout", balanca_plataforma: "Balança de plataforma", etiquetadora: "Etiquetadora IT400M", peripheral: "Periférico", mobile: "Coletor" };
   PT.KIND_ICONS = { server: "fa-server", desktop: "fa-computer", notebook: "fa-laptop", coletor: "fa-barcode",
                     tablet: "fa-tablet-screen-button", celular: "fa-mobile-screen", mobile: "fa-barcode",
                     pdv: "fa-cash-register", printer: "fa-print", camera: "fa-video", dvr: "fa-hard-drive", voip: "fa-phone",
                     ramal: "fa-phone-volume", fxs: "fa-tty", router: "fa-ethernet", switch: "fa-network-wired", unifi: "fa-wifi",
-                    tv: "fa-tv", roku: "fa-tv", peripheral: "fa-plug" };
+                    tv: "fa-tv", roku: "fa-tv", balanca_prix3: "fa-scale-balanced", balanca_prix4: "fa-scale-balanced", balanca_prix5: "fa-scale-balanced", balanca_checkout: "fa-scale-balanced", balanca_plataforma: "fa-scale-balanced", etiquetadora: "fa-tags", peripheral: "fa-plug" };
   PT.ROLE_LABELS = { administrador: "Administrador", diretor: "Diretor", supervisor: "Supervisor", encarregado: "Encarregado", operacao: "Operação" };
 
   PT.esc = function (v) {

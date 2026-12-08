@@ -31,6 +31,12 @@
       unifi: [["model", "Marca / modelo", "text", "Ex.: U6 Lite"], ["serial", "N/Série", "text", ""]],
       tv: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""]],
       roku: [["model", "Marca / modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      balanca_prix3: [["model", "Modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      balanca_prix4: [["model", "Modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      balanca_prix5: [["model", "Modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      balanca_checkout: [["model", "Modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      balanca_plataforma: [["model", "Modelo", "text", ""], ["serial", "N/Série", "text", ""]],
+      etiquetadora: [["model", "Modelo", "text", ""], ["serial", "N/Série", "text", ""]],
     };
     return map[kind] || [];
   }

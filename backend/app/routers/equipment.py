@@ -23,7 +23,7 @@ class RangeIn(BaseModel):
 class EquipmentIn(BaseModel):
     """Cadastro. As 4 perguntas obrigatórias: loja, setor, a quem pertence e IP."""
     model_config = ConfigDict(extra="forbid")
-    kind: str = Field(description="pdv | printer | desktop | notebook | server | coletor | tablet | celular | voip | ramal | fxs | router | switch | unifi | dvr | camera | tv | roku | peripheral")
+    kind: str = Field(description="pdv | printer | desktop | notebook | server | coletor | tablet | celular | voip | ramal | fxs | router | switch | unifi | dvr | camera | tv | roku | balanca_prix3 | balanca_prix4 | balanca_prix5 | balanca_checkout | balanca_plataforma | etiquetadora | peripheral")
     hostname: str = Field(min_length=1, max_length=120)
     store_id: int = Field(description="Qual loja?")
     sector_id: int | None = Field(default=None, description="Qual setor? (id) ...")

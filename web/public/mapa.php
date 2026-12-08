@@ -112,12 +112,15 @@ const DEMO = new URLSearchParams(location.search).has("demo");
 const KIND_ICON = { router: "net_firewall", server: "srv_rack_2u", desktop: "est_desktop", notebook: "est_notebook", mobile: "est_mobile",
   coletor: "mov_coletor", tablet: "mov_tablet", celular: "mov_celular", switch: "net_switch_24p", unifi: "net_unifi_ap", ramal: "tel_ramal",
   tv: "mid_tv", roku: "mid_roku_stick",
+  balanca_prix3: "bal_prix3_fit", balanca_prix4: "bal_prix4_uno", balanca_prix5: "bal_prix5_plus", balanca_checkout: "bal_checkout_8217", balanca_plataforma: "bal_plataforma_2099", etiquetadora: "bal_it400m",
   pdv: "est_pdv", printer: "est_printer", camera: "inf_cam_box", dvr: "inf_nvr", voip: "est_voip", fxs: "est_fxs", peripheral: "est_peripheral" };
 const KIND_NAME = { router: "Roteador/UTM", server: "Servidor", desktop: "Desktop", notebook: "Laptop", mobile: "Coletor", pdv: "PDV",
   coletor: "Coletor", tablet: "Tablet", celular: "Celular", switch: "Switch", unifi: "UniFi", ramal: "Ramal", tv: "TV", roku: "Roku Stick",
+  balanca_prix3: "Balança Prix 3", balanca_prix4: "Balança Prix 4", balanca_prix5: "Balança Prix 5", balanca_checkout: "Balança checkout",
+  balanca_plataforma: "Balança plataforma", etiquetadora: "Etiquetadora",
   printer: "Impressora", camera: "Câmera", dvr: "DVR", voip: "VoIP", fxs: "FXS", peripheral: "Periférico" };
 const KIND_ORDER = ["router", "switch", "unifi", "server", "dvr", "camera", "pdv", "desktop", "notebook", "printer", "voip", "ramal", "fxs",
-  "coletor", "tablet", "celular", "tv", "roku", "mobile", "peripheral"];
+  "coletor", "tablet", "celular", "tv", "roku", "balanca_prix3", "balanca_prix4", "balanca_prix5", "balanca_checkout", "balanca_plataforma", "etiquetadora", "mobile", "peripheral"];
 const ST_COLOR = { ok: "#22c55e", warn: "#f59e0b", down: "#f43f5e", off: "#64748b" };
 const ST_RANK = { off: 0, ok: 1, warn: 2, down: 3 };
 const DEV_STATE = { online: "ok", offline: "down", inactive: "off" };
