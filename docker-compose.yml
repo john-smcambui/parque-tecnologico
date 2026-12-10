@@ -56,6 +56,7 @@ services:
       NTP_PORT: ${SNTP_PORT:-58123}         # mesma porta dentro e fora do container
       INACTIVE_AFTER_DAYS: ${INACTIVE_AFTER_DAYS:-10}
       COMPRAS_ENABLED: ${COMPRAS_ENABLED:-1}            # 0 = API da Lista de Compras fora do ar
+      RESTRITO_USUARIOS: ${RESTRITO_USUARIOS:-}           # logins que veem Visão em loja, Programas, Log e Plataforma (vazio = todos)
       AUDIT_REPORT_ENABLED: ${AUDIT_REPORT_ENABLED:-true}   # false esconde Auditoria → Relatório
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}

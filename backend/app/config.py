@@ -44,6 +44,8 @@ class Settings:
 
     # --- funções que podem ficar desligadas num ambiente -----------------
     COMPRAS_ENABLED = _bool("COMPRAS_ENABLED", True)             # Lista de Compras (desligada na produção até a liderança aprovar)
+    # telas restritas (Visão em loja, Programas, Log, Plataforma e Notificações): só estes logins; vazio = todos
+    RESTRITO_USUARIOS = {u.strip().lower() for u in os.getenv("RESTRITO_USUARIOS", "").split(",") if u.strip()}
     AUDIT_REPORT_ENABLED = _bool("AUDIT_REPORT_ENABLED", True)   # Auditoria → Relatório (desligado na produção por enquanto)
     LOGIN_MAX_FAILS = _int("LOGIN_MAX_FAILS", 5)
     LOGIN_LOCK_MINUTES = _int("LOGIN_LOCK_MINUTES", 5)

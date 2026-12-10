@@ -80,6 +80,7 @@ def public_user(u: dict) -> dict:
             "view_audit": u["role"] in ("administrador", "diretor"),
             "view_audit_report": u["role"] in ("administrador", "diretor") and settings.AUDIT_REPORT_ENABLED,
             "ack_alerts": u["role"] in ("administrador", "diretor", "supervisor"),
+            "restrito": not settings.RESTRITO_USUARIOS or u["username"].lower() in settings.RESTRITO_USUARIOS,
         },
     }
 

@@ -298,6 +298,9 @@ Para criar um tipo novo, mexa em todos estes lugares (o mapa e o cadastro quebra
    sobrescreva** ícones que já existem: o visual aprovado do mapa depende deles; crie arquivos novos e troque só o nome no `KIND_ICON`.
 5. Suba a versão (`VERSION` e `backend/VERSION`): o `?v=` dos JS e dos ícones vem dela.
 
+### 3.6.8 Telas restritas (1.9.7)
+`settings.RESTRITO_USUARIOS` vira a permissão `restrito` em `/api/auth/me`; os itens do menu usam `data-requires="restrito"` (ou `view_audit,restrito`) e `PT.applyPermissions` manda ao painel quem abre a página com o item escondido. Para restringir outra tela, acrescente `restrito` ao item dela em `web/src/nav.php`.
+
 ### 3.7 E-mail dos alertas
 
 > **Gmail:** use uma *senha de app* (16 letras, com verificação em duas etapas). A senha normal da conta é recusada (`535 Username and Password not accepted`) e nenhum alerta sai.

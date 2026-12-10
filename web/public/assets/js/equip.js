@@ -146,12 +146,17 @@
     sel.innerHTML = '<option value="">— Raiz da loja (roteador/UTM) —</option>';
     if (!storeId) return;
     try {
-      const list = (await PT.get("/api/equipment?store_id=" + storeId + "&adoption=adopted&limit=500"))
-        .filter(e => e.id !== excludeId);
+      const all = await PT.get("/api/equipment?store_id=" + storeId + "&adoption=adopted&limit=500");
+      const pais = new Set(all.map(e => e.parent_id).filter(Boolean));          // mestres: já têm dependentes
+      const list = all.filter(e => e.id !== excludeId);
+      const resto = list.filter(e => e.kind !== "router" && e.kind !== "server");
+      const mestres = {};                                                        // um grupo por tipo (ex.: "Switch")
+      resto.filter(e => pais.has(e.id)).forEach(e => (mestres[PT.KIND_LABELS[e.kind] || e.kind] ||= []).push(e));
       const groups = [
         ["Roteadores / UTM", list.filter(e => e.kind === "router")],
         ["Servidores", list.filter(e => e.kind === "server")],
-        ["Outros equipamentos", list.filter(e => e.kind !== "router" && e.kind !== "server")],
+        ...Object.entries(mestres).sort(([a], [b]) => a.localeCompare(b)),
+        ["Outros equipamentos", resto.filter(e => !pais.has(e.id))],
       ];
       sel.innerHTML += groups.filter(([, items]) => items.length).map(([label, items]) =>
         `<optgroup label="${esc(label)}">` + items.map(e =>

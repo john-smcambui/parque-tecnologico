@@ -283,7 +283,15 @@ e se atualiza sozinha a cada medição (o valor em ms fica na dica do mouse):
 - Planilhas de importação aceitam os nomes antigos ("Móvel (coletor/tablet)", "Roteador / Switch"...) e variações
   como "balança", "prix 4", "it400m".
 
+### Telas restritas por login
+- `RESTRITO_USUARIOS` no `.env` (logins separados por vírgula) limita **Visão em loja**, **Equipamentos → Programas**,
+  **Auditoria → Log** e **Configurações → Plataforma e Notificações** a esses usuários: para os demais os itens somem do
+  menu e a página aberta pelo endereço volta ao painel. Vazio = todos veem (padrão). A API dessas telas continua com as
+  regras de nível de sempre; a restrição é de tela.
+
 ### Mapa topológico
+- **Equipamentos mestres no campo Pai no mapa:** quem já tem dependentes ganha um grupo com o nome do tipo (ex.: *Switch*),
+  como Roteadores/UTM e Servidores; os demais ficam em *Outros equipamentos*.
 - Hierarquia: **loja → roteador/UTM → equipamentos**. Ao cadastrar um equipamento do tipo
   *Roteador / Switch* numa loja, todos os demais equipamentos daquela loja passam a
   ramificar dele (não da caixa da loja).
@@ -424,6 +432,12 @@ docker-compose.yml, .env.example, VERSION
 ---
 
 ## Histórico de versões
+
+### 1.9.7
+- **Telas restritas por login** (`RESTRITO_USUARIOS`): Visão em loja, Programas, Log e Plataforma e Notificações.
+
+### 1.9.6
+- **Pai no mapa:** equipamento que já tem dependentes aparece num grupo próprio, pelo tipo.
 
 ### 1.9.5
 - **Categoria Balanças:** Prix 3 Fit/Plus, Prix 4 Uno, Prix 5 Plus, checkout 8217, plataforma 2099 e etiquetadora IT400M,

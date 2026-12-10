@@ -174,6 +174,9 @@
       g.classList.toggle("pt-hidden", !visible);
     });
     document.querySelectorAll("[data-user-name]").forEach((el) => (el.textContent = user.full_name));
+    // página aberta pelo endereço cujo item do menu está escondido para este usuário: volta ao painel
+    const atual = document.querySelector(".pt-nav a.active");
+    if (atual && atual.classList.contains("pt-hidden")) location.replace(PT.url ? PT.url("/dashboard.php") : "dashboard.php");
     document.querySelectorAll("[data-user-role]").forEach((el) => (el.textContent = user.role_label));
   };
 

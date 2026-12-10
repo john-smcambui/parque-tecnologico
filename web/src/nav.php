@@ -6,11 +6,11 @@ function parque_render_shell_start(string $active): void
         ['dashboard.php', 'fa-gauge-high', 'Painel', null],
         ['mapa.php', 'fa-eye', 'Visualização', null, [
             ['mapa.php', 'fa-diagram-project', 'Mapa Topológico'],
-            ['loja.php', 'fa-map-location-dot', 'Visão em loja'],
+            ['loja.php', 'fa-map-location-dot', 'Visão em loja', 'restrito'],
         ]],
         ['equipamentos.php', 'fa-boxes-stacked', 'Equipamentos', null, [
             ['equipamentos.php', 'fa-list-ul', 'Levantamento'],
-            ['programas.php', 'fa-list-check', 'Programas'],
+            ['programas.php', 'fa-list-check', 'Programas', 'restrito'],
             ['conflitos.php', 'fa-code-compare', 'Divergência'],
             ['adocao.php', 'fa-clipboard-check', 'Adoção'],
         ]],
@@ -18,13 +18,13 @@ function parque_render_shell_start(string $active): void
         ...(PARQUE_COMPRAS ? [['compras.php', 'fa-cart-shopping', 'Lista de Compras', null]] : []),
         // sub-item: [página, ícone, nome, permissão]; o grupo some quando nenhum sub-item é permitido
         ['auditoria.php', 'fa-file-shield', 'Auditoria', null, [
-            ['auditoria.php', 'fa-list-ul', 'Log', 'view_audit'],
+            ['auditoria.php', 'fa-list-ul', 'Log', 'view_audit,restrito'],
             ['auditoria-relatorio.php', 'fa-chart-pie', 'Relatório', 'view_audit_report'],   // AUDIT_REPORT_ENABLED
             ['alertas.php', 'fa-bell', 'Alertas', null],
         ]],
         ['preferencias.php', 'fa-gear', 'Configurações', null, [
             ['preferencias.php', 'fa-user-gear', 'Minhas preferências', null],
-            ['configuracoes.php', 'fa-sliders', 'Plataforma e Notificações', 'manage_settings'],
+            ['configuracoes.php', 'fa-sliders', 'Plataforma e Notificações', 'manage_settings,restrito'],
             ['lojas.php', 'fa-store', 'Filiais', 'edit_equipment'],
             ['setores.php', 'fa-people-group', 'Setores', 'edit_equipment'],
             ['downloads.php', 'fa-download', 'Downloads', null],
